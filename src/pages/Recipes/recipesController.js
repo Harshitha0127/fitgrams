@@ -122,7 +122,15 @@ export function createRecipePayload(form) {
     chefNotes: form.chefNotes?.trim() || "",
     tags: form.tags.filter(Boolean),
     imageUrl: form.imagePreview || "",
-    ingredients: form.ingredients.filter((item) => item.name.trim()),
+    ingredients: form.ingredients
+      .filter((item) => item.name.trim())
+      .map((item) => ({
+        ...item,
+        name: item.name.trim(),
+        quantity: String(item.quantity).trim(),
+        description: item.description?.trim() || "",
+        alternative: item.alternative?.trim() || "",
+      })),
     instructions: form.instructions.filter((step) => step.text.trim()),
   };
 

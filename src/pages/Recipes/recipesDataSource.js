@@ -212,7 +212,21 @@ const categories = [
 ];
 const dietaryOptions = ["Vegetarian", "Vegan", "Non-Veg"];
 const sortOptions = ["Recently added", "Prep time", "Cook time", "A - Z"];
-const units = ["cup", "pcs", "tbsp", "tsp", "g", "oz", "slice"];
+const units = [
+  "cup",
+  "cups",
+  "pcs",
+  "tbsp",
+  "tsp",
+  "ml",
+  "l",
+  "g",
+  "kg",
+  "oz",
+  "lb",
+  "slice",
+  "pinch",
+];
 
 const STORAGE_KEY = "recipes_storage";
 
@@ -259,7 +273,7 @@ export function addRecipe(recipe) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextRecipes));
       window.dispatchEvent(new CustomEvent("recipesUpdated"));
     }
-  } catch (e) {
+  } catch {
     // ignore persistence errors
   }
 }
@@ -278,6 +292,17 @@ export function getRecipeSortOptions() {
 
 export function getRecipeUnits() {
   return units;
+}
+
+export function createEmptyIngredient(id = `ing-${Date.now()}`) {
+  return {
+    id,
+    name: "",
+    quantity: "",
+    unit: "cup",
+    description: "",
+    alternative: "",
+  };
 }
 
 export function getRecipesLibraryMeta() {
@@ -318,9 +343,7 @@ export function getRecipeFormTemplate() {
     tags: [],
     imageFile: null,
     imagePreview: "",
-    ingredients: [
-      { id: "ing-1", name: "", quantity: "", unit: "cup", notes: "" },
-    ],
+    ingredients: [createEmptyIngredient("ing-1")],
     instructions: [{ id: "step-1", text: "" }],
   };
 }

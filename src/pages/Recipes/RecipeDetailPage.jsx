@@ -246,23 +246,26 @@ const RecipeDetailPage = () => {
                       Ingredients
                     </Typography>
                     <Box sx={{ overflowX: "auto" }}>
-                      <Box sx={{ minWidth: 0 }}>
+                      <Box sx={{ minWidth: 660 }}>
                         <Grid
                           container
                           spacing={2}
                           sx={{ fontSize: 13, color: "#6b7280", mb: 1 }}
                         >
-                          <Grid item xs={4}>
+                          <Grid item xs={3}>
                             Ingredient
                           </Grid>
-                          <Grid item xs={2}>
+                          <Grid item xs={1.5}>
                             Quantity
                           </Grid>
-                          <Grid item xs={2}>
+                          <Grid item xs={1.5}>
                             Unit
                           </Grid>
-                          <Grid item xs={4}>
-                            Notes
+                          <Grid item xs={3}>
+                            Description
+                          </Grid>
+                          <Grid item xs={3}>
+                            Alternative
                           </Grid>
                         </Grid>
                         {recipe.ingredients.map((ingredient) => (
@@ -272,17 +275,20 @@ const RecipeDetailPage = () => {
                             key={ingredient.id}
                             sx={{ py: 2, borderTop: "1px solid #e5e7eb" }}
                           >
-                            <Grid item xs={4} sx={{ color: "#111827" }}>
+                            <Grid item xs={3} sx={{ color: "#111827" }}>
                               {ingredient.name}
                             </Grid>
-                            <Grid item xs={2} sx={{ color: "#111827" }}>
+                            <Grid item xs={1.5} sx={{ color: "#111827" }}>
                               {ingredient.quantity}
                             </Grid>
-                            <Grid item xs={2} sx={{ color: "#111827" }}>
+                            <Grid item xs={1.5} sx={{ color: "#111827" }}>
                               {ingredient.unit}
                             </Grid>
-                            <Grid item xs={4} sx={{ color: "#111827" }}>
-                              {ingredient.notes || "-"}
+                            <Grid item xs={3} sx={{ color: "#111827" }}>
+                              {ingredient.description || ingredient.notes || "-"}
+                            </Grid>
+                            <Grid item xs={3} sx={{ color: "#111827" }}>
+                              {ingredient.alternative || "-"}
                             </Grid>
                           </Grid>
                         ))}

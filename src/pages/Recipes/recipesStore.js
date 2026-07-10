@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { addRecipe, getRecipeById, getRecipes } from "./recipesDataSource";
+import { createEmptyIngredient } from "./recipesDataSource";
 import {
   buildAddRecipeViewModel,
   buildRecipeDetailViewModel,
@@ -101,13 +101,7 @@ export const useAddRecipeStore = () => {
       ...current,
       ingredients: [
         ...current.ingredients,
-        {
-          id: `ing-${Date.now()}`,
-          name: "",
-          quantity: "",
-          unit: "cup",
-          notes: "",
-        },
+        createEmptyIngredient(),
       ],
     }));
   };
