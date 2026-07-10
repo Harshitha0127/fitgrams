@@ -1,8 +1,6 @@
 import {
   Add as AddIcon,
-  CloudUploadOutlined as CloudUploadOutlinedIcon,
   Delete as DeleteIcon,
-  ImageOutlined as ImageOutlinedIcon,
 } from "@mui/icons-material";
 import {
   Box,
@@ -20,6 +18,7 @@ import CustomButton from "../../components/common/CustomButton";
 import FormSection from "../../components/common/FormSection";
 import Navbar from "../../components/common/Navbar";
 import IngredientFields from "./IngredientFields";
+import RecipeMediaUpload from "./RecipeMediaUpload";
 import { useAddRecipeStore } from "./recipesStore";
 
 const sectionActionSx = {
@@ -39,10 +38,11 @@ const AddRecipePage = () => {
     form,
     errors,
     categories,
+    isEditing,
     dietaryTypes,
     units,
     tagInput,
-    imagePreview,
+    images,
     handleFieldChange,
     handleIngredientChange,
     handleIngredientDelete,
@@ -54,6 +54,7 @@ const AddRecipePage = () => {
     handleAddTag,
     handleTagDelete,
     handleImageUpload,
+    handleImageRemove,
     handleSubmit,
     handleReset,
     handleCancel,
@@ -61,7 +62,7 @@ const AddRecipePage = () => {
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "#f6f7f6" }}>
-      <Navbar title="Add Recipe" />
+      <Navbar title={isEditing ? "Edit Recipe" : "Add Recipe"} />
 
       <Box sx={{ px: { xs: 2, md: 3.5 }, py: { xs: 2.5, md: 3 } }}>
         <Box sx={{ maxWidth: 1240, mx: "auto" }}>
@@ -74,18 +75,18 @@ const AddRecipePage = () => {
             }}
           >
             <Typography sx={{ fontSize: 22, fontWeight: 700, color: "#23412d" }}>
-              Create New Recipe
+              {isEditing ? "Edit Recipe" : "Create New Recipe"}
             </Typography>
             <Typography sx={{ color: "#6b7280", fontSize: 13, mb: 2.5 }}>
               Capture ingredients, steps, media, and tags for the recipe catalog.
             </Typography>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={8.5}>
+            <Grid container spacing={2} alignItems="flex-start">
+              <Grid size={{ xs: 12, md: 8.5 }}>
                 <Stack spacing={2}>
                   <FormSection title="Basic Info">
                     <Grid container spacing={1.5}>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         <TextField
                           label="Recipe Name"
                           placeholder="Sunrise Veggie Bowl"
@@ -97,7 +98,7 @@ const AddRecipePage = () => {
                           size="small"
                         />
                       </Grid>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         <TextField
                           label="Recipe Description"
                           placeholder="A balanced plant-forward bowl with fresh greens, grains, and protein."
@@ -109,22 +110,23 @@ const AddRecipePage = () => {
                           minRows={2}
                         />
                       </Grid>
-                      <Grid item xs={12} sm={6}>
+                      <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField select label="Recipe Category" value={form.category} onChange={(event) => handleFieldChange("category", event.target.value)} fullWidth size="small">
                           {categories.map((category) => <MenuItem key={category} value={category}>{category}</MenuItem>)}
                         </TextField>
                       </Grid>
-                      <Grid item xs={12} sm={6}>
+                      <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField select label="Dietary Type" value={form.dietaryType} onChange={(event) => handleFieldChange("dietaryType", event.target.value)} fullWidth size="small">
                           {dietaryTypes.map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
                         </TextField>
                       </Grid>
+                      <Grid size={12} container spacing={1.5}>
                       {[
                         ["Preparation Time", "prepTime", "min"],
                         ["Cooking Time", "cookTime", "min"],
                         ["Servings", "servings", "servings"],
                       ].map(([label, field, suffix]) => (
-                        <Grid item xs={12} sm={4} key={field}>
+                        <Grid key={field} size={{ xs: 12, sm: 4 }}>
                           <TextField
                             label={label}
                             type="number"
@@ -137,7 +139,8 @@ const AddRecipePage = () => {
                           />
                         </Grid>
                       ))}
-                      <Grid item xs={12}>
+                      </Grid>
+                      <Grid size={12}>
                         <TextField
                           label="Chef Notes (optional)"
                           placeholder="Add preparation notes, serving notes, or special instructions for the chef..."
@@ -183,19 +186,10 @@ const AddRecipePage = () => {
                 </Stack>
               </Grid>
 
-              <Grid item xs={12} md={3.5}>
+              <Grid size={{ xs: 12, md: 3.5 }}>
                 <Stack spacing={2}>
                   <FormSection title="Media">
-                    <Button component="label" sx={{ width: "100%", minHeight: 134, border: "1px dashed #cbd5d0", borderRadius: 2, bgcolor: "#f8faf9", color: "#1f2937", flexDirection: "column", textTransform: "none", gap: 0.75 }}>
-                      <CloudUploadOutlinedIcon sx={{ color: "#2e7d32", fontSize: 28 }} />
-                      <Typography sx={{ fontSize: 12, fontWeight: 700 }}>Drag and drop or click to upload</Typography>
-                      <Typography sx={{ fontSize: 10, color: "#6b7280" }}>PNG, JPG or WEBP up to 10MB</Typography>
-                      <input hidden accept="image/png,image/jpeg,image/webp" type="file" onChange={handleImageUpload} />
-                    </Button>
-                    <Typography sx={{ color: "#526257", fontSize: 12, fontWeight: 700, mt: 1.5, mb: 0.75 }}>Preview</Typography>
-                    <Box sx={{ height: 104, borderRadius: 1.5, bgcolor: "#e8f5e9", overflow: "hidden", display: "grid", placeItems: "center" }}>
-                      {imagePreview ? <Box component="img" src={imagePreview} alt="Recipe preview" sx={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <ImageOutlinedIcon sx={{ color: "#2e7d32", fontSize: 28 }} />}
-                    </Box>
+                    <RecipeMediaUpload images={images} onUpload={handleImageUpload} onRemove={handleImageRemove} />
                   </FormSection>
 
                   <FormSection title="Tags">
@@ -210,7 +204,7 @@ const AddRecipePage = () => {
             </Grid>
 
             <Stack direction="row" justifyContent="flex-end" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 2.5 }}>
-              <CustomButton label="Submit" onClick={handleSubmit} fullWidth={false} sx={{ bgcolor: "#2e7d32" }} />
+              <CustomButton label={isEditing ? "Save Changes" : "Submit"} onClick={handleSubmit} fullWidth={false} sx={{ bgcolor: "#2e7d32" }} />
               <CustomButton label="Reset" onClick={handleReset} variant="contained" color="inherit" fullWidth={false} />
               <CustomButton label="Cancel" onClick={handleCancel} color="error" fullWidth={false} />
             </Stack>
