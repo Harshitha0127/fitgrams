@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { addRecipe, getRecipeById, getRecipes } from "./recipesDataSource";
+import { createEmptyIngredient } from "./recipesDataSource";
 import {
   buildAddRecipeViewModel,
   buildRecipeDetailViewModel,
@@ -62,7 +62,8 @@ export const useRecipesStore = () => {
 
 export const useAddRecipeStore = () => {
   const navigate = useNavigate();
-  const viewModel = useMemo(() => buildAddRecipeViewModel(), []);
+  const { id } = useParams();
+  const viewModel = useMemo(() => buildAddRecipeViewModel(id), [id]);
 
   const [form, setForm] = useState(viewModel.initialForm);
   const [errors, setErrors] = useState({});
@@ -101,13 +102,7 @@ export const useAddRecipeStore = () => {
       ...current,
       ingredients: [
         ...current.ingredients,
-        {
-          id: `ing-${Date.now()}`,
-          name: "",
-          quantity: "",
-          unit: "cup",
-          notes: "",
-        },
+        createEmptyIngredient(),
       ],
     }));
   };
@@ -161,14 +156,31 @@ export const useAddRecipeStore = () => {
   };
 
   const handleImageUpload = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const preview = URL.createObjectURL(file);
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
     setForm((current) => ({
       ...current,
-      imageFile: file,
-      imagePreview: preview,
+      images: [
+        ...current.images,
+        ...files.map((file) => ({
+          id: `image-${Date.now()}-${file.name}-${file.lastModified}`,
+          file,
+          preview: URL.createObjectURL(file),
+        })),
+      ],
     }));
+    event.target.value = "";
+  };
+
+  const handleImageRemove = (imageId) => {
+    setForm((current) => {
+      const image = current.images.find((item) => item.id === imageId);
+      if (image) URL.revokeObjectURL(image.preview);
+      return {
+        ...current,
+        images: current.images.filter((item) => item.id !== imageId),
+      };
+    });
   };
 
   const handleSubmit = () => {
@@ -178,8 +190,8 @@ export const useAddRecipeStore = () => {
       return;
     }
 
-    createRecipePayload(form);
-    navigate("/recipes");
+    const recipe = createRecipePayload(form, viewModel.existingRecipe);
+    navigate(viewModel.existingRecipe ? `/recipes/${recipe.id}` : "/recipes");
   };
 
   const handleReset = resetForm;
@@ -189,10 +201,11 @@ export const useAddRecipeStore = () => {
     form,
     errors,
     categories: viewModel.categories,
+    isEditing: Boolean(viewModel.existingRecipe),
     dietaryTypes: viewModel.dietaryTypes,
     units: viewModel.units,
     tagInput,
-    imagePreview: form.imagePreview,
+    images: form.images,
     handleFieldChange,
     handleIngredientChange,
     handleIngredientDelete,
@@ -204,6 +217,7 @@ export const useAddRecipeStore = () => {
     handleAddTag,
     handleTagDelete,
     handleImageUpload,
+    handleImageRemove,
     handleSubmit,
     handleReset,
     handleCancel,
@@ -219,11 +233,13 @@ export const useRecipeDetailStore = () => {
   const handleBack = () => navigate("/recipes");
   const handlePrint = () => window.print();
   const handleRecipeClick = (recipeId) => navigate(`/recipes/${recipeId}`);
+  const handleEdit = () => navigate(`/recipes/${id}/edit`);
 
   return {
     ...viewModel,
     handleBack,
     handlePrint,
+    handleEdit,
     handleRecipeClick,
   };
 };

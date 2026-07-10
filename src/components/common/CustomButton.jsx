@@ -8,6 +8,7 @@ const CustomButton = ({
   variant = "contained",
   color = "primary",
   fullWidth = true,
+  sx = {},
 }) => {
   return (
     <Button
@@ -20,7 +21,8 @@ const CustomButton = ({
         borderRadius: 2,
         textTransform: "none",
         fontWeight: 600,
-        py: 1.2,
+        py: 1,
+        ...sx,
       }}
     >
       {loading ? <CircularProgress size={20} color="inherit" /> : label}

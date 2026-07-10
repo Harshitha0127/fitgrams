@@ -7,6 +7,8 @@ const Navbar = ({
   actionLabel = "",
   onAction,
   showLogout = true,
+  titleContent,
+  rightContent,
 }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -27,15 +29,15 @@ const Navbar = ({
       }}
     >
       <Toolbar sx={{ minHeight: 72, px: { xs: 2.5, md: 4 } }}>
-        <Typography
-          variant="h6"
-          fontWeight={700}
-          sx={{ flexGrow: 1, letterSpacing: 0.1 }}
-        >
-          {title}
-        </Typography>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          {titleContent || (
+            <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: 0.1 }}>
+              {title}
+            </Typography>
+          )}
+        </Box>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        {rightContent || <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           {actionLabel ? (
             <Button
               color="inherit"
@@ -81,7 +83,7 @@ const Navbar = ({
               Logout
             </Button>
           ) : null}
-        </Box>
+        </Box>}
       </Toolbar>
     </AppBar>
   );

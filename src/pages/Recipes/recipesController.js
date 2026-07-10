@@ -6,7 +6,6 @@ import {
   getRecipeFormTemplate,
   getRecipeSortOptions,
   getRecipes,
-  getRecipesLibraryMeta,
   getRecipeUnits,
 } from "./recipesDataSource";
 
@@ -19,7 +18,6 @@ export function buildRecipesViewModel({
   const recipes = getRecipes();
   const categories = getRecipeCategories();
   const sortOptions = getRecipeSortOptions();
-  const meta = getRecipesLibraryMeta();
 
   const filteredRecipes = recipes
     .filter((recipe) => {
@@ -52,9 +50,8 @@ export function buildRecipesViewModel({
     });
 
   return {
-    title: meta.title,
-    subtitle: meta.subtitle,
-    stats: meta.stats,
+    title: "Recipes",
+    subtitle: "Browse, sort, and filter the cookbook for chef prep and admin review.",
     categories,
     sortOptions,
     recipes: filteredRecipes,
@@ -65,12 +62,33 @@ export function buildRecipesViewModel({
   };
 }
 
-export function buildAddRecipeViewModel() {
+const buildRecipeForm = (recipe) => ({
+  ...getRecipeFormTemplate(),
+  ...recipe,
+  prepTime: String(recipe.prepTime ?? 0),
+  cookTime: String(recipe.cookTime ?? 0),
+  servings: String(recipe.servings ?? 1),
+  images: (recipe.imageUrls?.length ? recipe.imageUrls : recipe.imageUrl ? [recipe.imageUrl] : []).map(
+    (preview, index) => ({ id: `saved-image-${index}`, preview, file: null }),
+  ),
+  ingredients: recipe.ingredients.map((ingredient) => ({
+    ...ingredient,
+    description: ingredient.description || ingredient.notes || "",
+    alternative: ingredient.alternative || "",
+  })),
+});
+
+export function buildAddRecipeViewModel(recipeId) {
+  const existingRecipe = recipeId ? getRecipeById(recipeId) : null;
+
   return {
     categories: getRecipeCategories().filter((category) => category !== "All"),
     dietaryTypes: getDietaryOptions(),
     units: getRecipeUnits(),
-    initialForm: getRecipeFormTemplate(),
+    initialForm: existingRecipe
+      ? buildRecipeForm(existingRecipe)
+      : getRecipeFormTemplate(),
+    existingRecipe,
   };
 }
 
@@ -106,9 +124,9 @@ export function validateRecipeForm(form) {
   return errors;
 }
 
-export function createRecipePayload(form) {
+export function createRecipePayload(form, existingRecipe = null) {
   const recipe = {
-    id: String(Date.now()),
+    id: existingRecipe?.id || String(Date.now()),
     title: form.title.trim(),
     description: form.description.trim(),
     category: form.category,
@@ -117,12 +135,21 @@ export function createRecipePayload(form) {
     cookTime: Number(form.cookTime) || 0,
     servings: Number(form.servings) || 1,
     difficulty: form.difficulty || "Easy",
-    isPublished: false,
-    createdAt: new Date().toISOString(),
+    isPublished: existingRecipe?.isPublished ?? false,
+    createdAt: existingRecipe?.createdAt || new Date().toISOString(),
     chefNotes: form.chefNotes?.trim() || "",
     tags: form.tags.filter(Boolean),
-    imageUrl: form.imagePreview || "",
-    ingredients: form.ingredients.filter((item) => item.name.trim()),
+    imageUrl: form.images[0]?.preview || "",
+    imageUrls: form.images.map((image) => image.preview),
+    ingredients: form.ingredients
+      .filter((item) => item.name.trim())
+      .map((item) => ({
+        ...item,
+        name: item.name.trim(),
+        quantity: String(item.quantity).trim(),
+        description: item.description?.trim() || "",
+        alternative: item.alternative?.trim() || "",
+      })),
     instructions: form.instructions.filter((step) => step.text.trim()),
   };
 
@@ -136,5 +163,14 @@ export function buildRecipeDetailViewModel(recipeId) {
     return null;
   }
 
-  return { recipe };
+  const relatedRecipes = getRecipes()
+    .filter(
+      (item) =>
+        item.id !== recipe.id &&
+        (item.category === recipe.category ||
+          item.dietaryType === recipe.dietaryType),
+    )
+    .slice(0, 3);
+
+  return { recipe, relatedRecipes };
 }
